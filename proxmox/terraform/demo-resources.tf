@@ -1,6 +1,6 @@
 resource "proxmox_vm_qemu" "linux-training" {
   name        = "linux-training"
-  description = "Demo Ubuntu Server 26.04 LTS"
+  description = "Demo Ubuntu Server 26.04.1 LTS"
 
   agent       = 1
   target_node = local.proxmox_node

@@ -1,7 +1,7 @@
 resource "proxmox_vm_qemu" "k3s_master" {
   count       = 1
   name        = format("k3s-master-%02d", count.index + 1)
-  description = "Ubuntu Server 26.04 LTS - Master #${count.index + 1}"
+  description = "Ubuntu Server 26.04.1 LTS - Master #${count.index + 1}"
   agent       = 1
   target_node = local.proxmox_node
   vmid        = local.vm_id + count.index
