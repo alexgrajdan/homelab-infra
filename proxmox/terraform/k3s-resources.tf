@@ -16,15 +16,16 @@ resource "proxmox_vm_qemu" "k3s_master" {
 
   cpu {
     cores   = 4
-    type    = "x86-64-v2-AES"
+    type    = "host"
     sockets = 1
   }
   memory = 4096
 
   network {
     id     = 0
-    bridge = "vmbr0"
+    bridge = local.k3s_bridge
     model  = "virtio"
+    tag    = local.k3s_vlan_tag
   }
 
   disks {
@@ -45,7 +46,8 @@ resource "proxmox_vm_qemu" "k3s_master" {
     }
   }
 
-  ipconfig0  = "ip=dhcp"
+  ipconfig0  = format("ip=%s.%d/%s,gw=%s", local.k3s_subnet_prefix, local.k3s_master_start_ip + count.index, local.k3s_cidr_mask, local.k3s_gateway)
+  nameserver = local.k3s_dns
   ciuser     = local.ci_user
   cipassword = local.ci_password
   sshkeys    = local.ssh_key
@@ -72,15 +74,16 @@ resource "proxmox_vm_qemu" "k3s_worker" {
 
   cpu {
     cores   = 4
-    type    = "x86-64-v2-AES"
+    type    = "host"
     sockets = 1
   }
   memory = 4096
 
   network {
     id     = 0
-    bridge = "vmbr0"
+    bridge = local.k3s_bridge
     model  = "virtio"
+    tag    = local.k3s_vlan_tag
   }
 
   disks {
@@ -107,7 +110,8 @@ resource "proxmox_vm_qemu" "k3s_worker" {
     }
   }
 
-  ipconfig0  = "ip=dhcp"
+  ipconfig0  = format("ip=%s.%d/%s,gw=%s", local.k3s_subnet_prefix, local.k3s_worker_start_ip + count.index, local.k3s_cidr_mask, local.k3s_gateway)
+  nameserver = local.k3s_dns
   ciuser     = local.ci_user
   cipassword = local.ci_password
   sshkeys    = local.ssh_key
