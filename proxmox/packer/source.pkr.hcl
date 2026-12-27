@@ -18,10 +18,11 @@ source "proxmox-iso" "ubuntu-2604" {
     iso_checksum      = var.ISO_CHECKSUM
   }
 
-  boot = "order=scsi0;net0;ide0"
+  boot = "order=scsi0;ide0"
   qemu_agent = true
+  cpu_type   = "host"
   cores      = "2"
-  memory     = "2048"
+  memory     = "4096"
   scsi_controller = "virtio-scsi-single"
 
   disks {
@@ -30,6 +31,8 @@ source "proxmox-iso" "ubuntu-2604" {
     storage_pool  = "local-lvm"
     type          = "scsi"
     ssd           = true
+    discard       = true
+    io_thread     = true
   }
 
   network_adapters {

@@ -1,10 +1,16 @@
 #######################################################################################
 # BUILD
-#######################################################################################  
+#######################################################################################
 
 build {
   name = "ubuntu-2604"
   sources = ["source.proxmox-iso.ubuntu-2604"]
+
+  # Provisioning drive config file
+  provisioner "file" {
+      source      = "./files/99-pve.cfg"
+      destination = "/tmp/99-pve.cfg"
+    }
 
   # Provisioning the VM Template for Cloud-Init Integration in Proxmox
   provisioner "shell" {
@@ -12,7 +18,7 @@ build {
       "while [ ! -f /var/lib/cloud/instance/boot-finished ]; do echo 'Waiting for cloud-init...'; sleep 1; done",
       "sudo systemctl enable qemu-guest-agent",
       "sudo systemctl start qemu-guest-agent",
-      "sudo rm /etc/ssh/ssh_host_*",
+      "sudo rm -f /etc/ssh/ssh_host_*",
       "sudo truncate -s 0 /etc/machine-id",
       "sudo apt -y autoremove --purge",
       "sudo apt -y clean",
@@ -20,8 +26,11 @@ build {
       "sudo cloud-init clean",
       "sudo rm -f /etc/cloud/cloud.cfg.d/subiquity-disable-cloudinit-networking.cfg",
       "sudo rm -f /etc/netplan/00-installer-config.yaml",
+      "sudo mv /tmp/99-pve.cfg /etc/cloud/cloud.cfg.d/99-pve.cfg",
+      "sudo chown root:root /etc/cloud/cloud.cfg.d/99-pve.cfg",
+      "sudo rm -f /etc/cloud/cloud.cfg.d/99-installer.cfg",
       "sudo sync",
-      "echo 'Ubuntu 26.04 Template by Packer - Creation date: $(date)' | sudo tee /etc/issue"
+      "echo 'Ubuntu 26.04 Template by Packer - Creation date: ${local.buildtime}' | sudo tee /etc/issue"
     ]
   }
 
