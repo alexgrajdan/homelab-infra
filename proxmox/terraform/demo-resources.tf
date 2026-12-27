@@ -16,7 +16,7 @@ resource "proxmox_vm_qemu" "linux-training" {
 
   cpu {
     cores   = 2
-    type    = "x86-64-v2-AES"
+    type    = "host"
     sockets = 1
   }
   memory = 2048

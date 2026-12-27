@@ -1,5 +1,5 @@
 resource "proxmox_vm_qemu" "k3s_master" {
-  count       = 3
+  count       = 1
   name        = format("k3s-master-%02d", count.index + 1)
   description = "Ubuntu Server 26.04 LTS - Master #${count.index + 1}"
   agent       = 1
@@ -52,7 +52,7 @@ resource "proxmox_vm_qemu" "k3s_master" {
 }
 
 resource "proxmox_vm_qemu" "k3s_worker" {
-  count       = 3
+  count       = 2
   name        = format("k3s-worker-%02d", count.index + 1)
   description = "Ubuntu Server 26.04 LTS - Worker #${count.index + 1}"
   agent       = 1
